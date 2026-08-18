@@ -1,0 +1,10 @@
+.DS_Store
+*.apk
+*.idsig
+
+# Android build outputs and local signing material
+android-build/
+android-app/debug.keystore
+.android-sdk/
+.android-tools/
+.apk-rebuild/
