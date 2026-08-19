@@ -414,13 +414,16 @@
       padding: 24px;
       background: rgba(0, 0, 0, 0.64);
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: opacity 220ms ease;
+      transition: opacity 220ms ease, visibility 0s linear 220ms;
     }
 
     .modal.is-visible {
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
+      transition-delay: 0s;
     }
 
     .dialog {
@@ -443,6 +446,56 @@
       text-align: center;
     }
 
+    .help-dialog {
+      width: min(100%, 320px);
+    }
+
+    .help-dialog .dialog-body {
+      padding: 24px 20px 20px;
+      text-align: left;
+    }
+
+    .help-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .help-item {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+    }
+
+    .help-icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-raised);
+      color: var(--accent);
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .help-copy strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .help-copy span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
     .result-symbol {
       display: grid;
       width: 56px;
@@ -462,6 +515,30 @@
       border-color: #774044;
       background: #342425;
       color: var(--danger);
+    }
+
+    .result-image {
+      display: none;
+      width: min(100%, 230px);
+      height: 220px;
+      object-fit: contain;
+      object-position: center bottom;
+      margin: -10px auto 4px;
+      filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.38));
+    }
+
+    .dialog.is-loss .result-symbol {
+      display: none;
+    }
+
+    .dialog.is-loss .result-image {
+      display: block;
+      animation: cat-pop 520ms cubic-bezier(0.2, 0.9, 0.24, 1.25) both;
+    }
+
+    .dialog.is-loss .dialog-title {
+      color: var(--danger);
+      font-size: 28px;
     }
 
     .dialog-title {
@@ -535,6 +612,12 @@
     @keyframes victory-pulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(184, 243, 74, 0); }
       50% { box-shadow: 0 0 0 3px rgba(184, 243, 74, 0.22); }
+    }
+
+    @keyframes cat-pop {
+      0% { opacity: 0; transform: translateY(24px) scale(0.74) rotate(-4deg); }
+      68% { opacity: 1; transform: translateY(-3px) scale(1.05) rotate(2deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
     }
 
     .board-frame.is-victory {
@@ -632,10 +715,37 @@
     </section>
   </main>
 
+  <div id="helpModal" class="modal fixed inset-0" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+    <div class="dialog help-dialog">
+      <div class="dialog-body">
+        <h2 id="helpTitle" class="dialog-title">怎么玩扫雷？</h2>
+        <p class="dialog-message">翻开所有安全格子，即可完成排雷。</p>
+        <div class="help-list">
+          <div class="help-item">
+            <span class="help-icon" aria-hidden="true">1</span>
+            <div class="help-copy"><strong>点击翻开格子</strong><span>数字表示周围八格中的地雷数量。</span></div>
+          </div>
+          <div class="help-item">
+            <span class="help-icon" aria-hidden="true">⚑</span>
+            <div class="help-copy"><strong>长按标记地雷</strong><span>手机长按、电脑右键，再次操作可取消。</span></div>
+          </div>
+          <div class="help-item">
+            <span class="help-icon" aria-hidden="true">✓</span>
+            <div class="help-copy"><strong>第一步永远安全</strong><span>首次点击不会遇到地雷，可以放心开始。</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="startGameButton" class="dialog-button" type="button">开始游戏</button>
+      </div>
+    </div>
+  </div>
+
   <div id="resultModal" class="modal fixed inset-0" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-hidden="true">
     <div id="resultDialog" class="dialog">
       <div class="dialog-body">
         <div id="resultSymbol" class="result-symbol" aria-hidden="true">:D</div>
+        <img id="resultImage" class="result-image" src="assets/mine-cat.png" alt="戴着围兜、张嘴大叫的小猫">
         <h2 id="resultTitle" class="dialog-title">排雷成功</h2>
         <p id="resultMessage" class="dialog-message">用时 0 秒，所有安全区域已开启。</p>
       </div>
@@ -646,6 +756,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite">红旗数量已达上限</div>
+  <audio id="witchLaugh" src="assets/witch-laugh.wav" preload="auto" aria-hidden="true"></audio>
 
   <script>
     (() => {
@@ -689,6 +800,9 @@
         mineCount: document.getElementById('mineCount'),
         timer: document.getElementById('timer'),
         gameMessage: document.getElementById('gameMessage'),
+        helpModal: document.getElementById('helpModal'),
+        startGameButton: document.getElementById('startGameButton'),
+        witchLaugh: document.getElementById('witchLaugh'),
         modal: document.getElementById('resultModal'),
         dialog: document.getElementById('resultDialog'),
         resultSymbol: document.getElementById('resultSymbol'),
@@ -728,9 +842,89 @@
         }, 1000);
       }
 
-      function closeModal() {
+      function closeResultModal() {
         elements.modal.classList.remove('is-visible');
         elements.modal.setAttribute('aria-hidden', 'true');
+      }
+
+      function showHelpModal() {
+        elements.helpModal.setAttribute('aria-hidden', 'false');
+        window.requestAnimationFrame(() => elements.helpModal.classList.add('is-visible'));
+        window.setTimeout(() => elements.startGameButton.focus(), 280);
+      }
+
+      function closeHelpModal() {
+        elements.helpModal.classList.remove('is-visible');
+        elements.helpModal.setAttribute('aria-hidden', 'true');
+        try {
+          window.localStorage.setItem('minesweeper-help-seen-v1', 'true');
+        } catch (error) {
+          // Local file and privacy modes may disable storage; the game still works without it.
+        }
+        elements.board.children[0]?.focus();
+      }
+
+      function synthesizeWitchLaugh() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        const context = new AudioContextClass();
+        const master = context.createGain();
+        master.gain.setValueAtTime(0.0001, context.currentTime);
+        master.gain.exponentialRampToValueAtTime(0.24, context.currentTime + 0.03);
+        master.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 1.85);
+        master.connect(context.destination);
+
+        [0, 0.31, 0.66, 1.02, 1.35].forEach((offset, index) => {
+          const start = context.currentTime + offset;
+          const duration = 0.27 + (index % 2) * 0.06;
+          const voice = context.createOscillator();
+          const rasp = context.createOscillator();
+          const envelope = context.createGain();
+          const wobble = context.createOscillator();
+          const wobbleDepth = context.createGain();
+
+          voice.type = 'sawtooth';
+          rasp.type = 'square';
+          wobble.type = 'sine';
+          voice.frequency.setValueAtTime(310 - index * 12, start);
+          voice.frequency.exponentialRampToValueAtTime(185 - index * 6, start + duration);
+          rasp.frequency.setValueAtTime(155 - index * 5, start);
+          wobble.frequency.value = 18;
+          wobbleDepth.gain.value = 24;
+          wobble.connect(wobbleDepth);
+          wobbleDepth.connect(voice.frequency);
+
+          envelope.gain.setValueAtTime(0.0001, start);
+          envelope.gain.exponentialRampToValueAtTime(0.34, start + 0.035);
+          envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+          voice.connect(envelope);
+          rasp.connect(envelope);
+          envelope.connect(master);
+
+          voice.start(start);
+          rasp.start(start);
+          wobble.start(start);
+          voice.stop(start + duration);
+          rasp.stop(start + duration);
+          wobble.stop(start + duration);
+        });
+
+        window.setTimeout(() => context.close(), 2100);
+      }
+
+      function playWitchLaugh() {
+        elements.witchLaugh.currentTime = 0;
+        const playback = elements.witchLaugh.play();
+        if (playback) playback.catch(synthesizeWitchLaugh);
+      }
+
+      function shouldShowHelp() {
+        try {
+          return window.localStorage.getItem('minesweeper-help-seen-v1') !== 'true';
+        } catch (error) {
+          return true;
+        }
       }
 
       function showToast(message) {
@@ -797,7 +991,7 @@
         state.longPressTriggered = false;
         window.clearTimeout(state.pressTimer);
         stopTimer();
-        closeModal();
+        closeResultModal();
         elements.boardFrame.classList.remove('is-victory');
         elements.faceButton.textContent = ':)';
 
@@ -917,7 +1111,7 @@
       function showResult(won) {
         elements.dialog.classList.toggle('is-loss', !won);
         elements.resultSymbol.textContent = won ? ':D' : 'X';
-        elements.resultTitle.textContent = won ? '排雷成功' : '任务失败';
+        elements.resultTitle.textContent = won ? '排雷成功' : '踩雷了';
         elements.resultMessage.textContent = won
           ? `用时 ${state.seconds} 秒，所有安全区域已开启。`
           : `坚持了 ${state.seconds} 秒，换个位置再试一次。`;
@@ -943,6 +1137,7 @@
           setMessage('完成排雷');
         } else {
           revealMines(explodedIndex);
+          playWitchLaugh();
           elements.faceButton.textContent = ':(';
           setMessage('踩到地雷');
         }
@@ -1094,16 +1289,20 @@
       elements.resetButton.addEventListener('click', () => resetGame());
       elements.faceButton.addEventListener('click', () => resetGame());
       elements.playAgainButton.addEventListener('click', () => resetGame());
+      elements.startGameButton.addEventListener('click', closeHelpModal);
 
       elements.modal.addEventListener('click', (event) => {
         if (event.target === elements.modal) resetGame();
       });
 
       document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && elements.modal.classList.contains('is-visible')) resetGame();
+        if (event.key !== 'Escape') return;
+        if (elements.helpModal.classList.contains('is-visible')) closeHelpModal();
+        else if (elements.modal.classList.contains('is-visible')) resetGame();
       });
 
       resetGame('beginner');
+      if (shouldShowHelp()) showHelpModal();
     })();
   </script>
 </body>

@@ -8,3 +8,4 @@ android-app/debug.keystore
 .android-sdk/
 .android-tools/
 .apk-rebuild/
+.swift-cache/
