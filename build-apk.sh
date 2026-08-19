@@ -22,7 +22,7 @@ export PATH="$JAVA_HOME/bin:$PATH"
 mkdir -p "$APP_DIR/assets/assets" "$BUILD_DIR/classes" "$BUILD_DIR/dex" "$BUILD_DIR/res"
 cp "$ROOT_DIR/index.html" "$APP_DIR/assets/index.html"
 cp "$ROOT_DIR/assets/mine-cat.png" "$APP_DIR/assets/assets/mine-cat.png"
-cp "$ROOT_DIR/assets/witch-laugh.wav" "$APP_DIR/assets/assets/witch-laugh.wav"
+cp "$ROOT_DIR/assets/witch-laugh.mp3" "$APP_DIR/assets/assets/witch-laugh.mp3"
 
 "$BUILD_TOOLS/aapt2" compile --dir "$APP_DIR/res" -o "$BUILD_DIR/res/resources.zip"
 "$BUILD_TOOLS/aapt2" link \
