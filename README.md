@@ -6,6 +6,10 @@
 
 [打开扫雷行动](https://liyang0541-creator.github.io/minesweeper-game/)
 
+猫球竞技场为独立游戏，不会影响扫雷数据或资源：
+
+[打开猫球竞技场](https://liyang0541-creator.github.io/minesweeper-game/catballs/)
+
 ## 游戏模式
 
 - 初级：9 列 × 9 行，10 颗地雷
@@ -18,4 +22,4 @@
 
 ## 本地运行
 
-直接打开 `index.html`，或在项目目录启动任意静态文件服务器。
+直接打开根目录 `index.html` 可游玩扫雷；猫球竞技场入口为 `catballs/index.html`。也可以在项目目录启动任意静态文件服务器。

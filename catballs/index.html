@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>猫球竞技场</title>
+  <style>
+    :root { --navy:#101827; --panel:#182337; --panel-2:#202d43; --line:#304158; --text:#f5f7fb; --muted:#93a1b6; --lime:#c7f36b; --orange:#ffb454; --cyan:#69d8df; --danger:#ff7777; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { margin:0; min-height:100%; background:var(--navy); color:var(--text); font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+    body { min-width:320px; }
+    button,input { font:inherit; }
+    button { border:0; color:inherit; cursor:pointer; }
+    button:focus-visible { outline:3px solid var(--orange); outline-offset:3px; }
+    .shell { width:min(1180px,100%); min-height:100dvh; margin:auto; padding:22px 24px 30px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:34px; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:900; letter-spacing:.02em; }
+    .brand-mark { display:grid; place-items:center; width:34px; height:34px; border-radius:12px; background:var(--lime); color:var(--navy); font-size:19px; box-shadow:0 0 22px rgba(199,243,107,.16); }
+    .brand small { display:block; margin-top:3px; color:var(--muted); font-size:10px; font-weight:600; letter-spacing:.12em; }
+    .status { display:flex; align-items:center; gap:7px; color:var(--muted); font-size:12px; }
+    .status i { width:7px; height:7px; border-radius:50%; background:var(--lime); box-shadow:0 0 9px var(--lime); }
+    .lobby { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(330px,.95fr); gap:42px; align-items:center; max-width:1000px; margin:6vh auto 0; }
+    .intro { padding:20px 0; }
+    .kicker { margin:0 0 14px; color:var(--lime); font-size:12px; font-weight:800; letter-spacing:.2em; }
+    h1 { max-width:560px; margin:0; font-size:clamp(44px,7vw,78px); line-height:.98; letter-spacing:-.05em; }
+    .intro-copy { max-width:470px; margin:24px 0 30px; color:var(--muted); font-size:16px; line-height:1.7; }
+    .rule-row { display:flex; gap:9px; flex-wrap:wrap; }
+    .rule { display:flex; align-items:center; gap:7px; padding:9px 11px; border:1px solid var(--line); border-radius:10px; color:#c7d0dd; font-size:12px; }
+    .rule strong { color:var(--orange); font-size:14px; }
+    .lobby-card { padding:26px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(145deg,#1c2940,#151f32); box-shadow:0 25px 70px rgba(0,0,0,.25); }
+    .card-heading { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:23px; }
+    .card-heading h2 { margin:0; font-size:20px; }
+    .card-heading p { margin:6px 0 0; color:var(--muted); font-size:12px; }
+    .room-code { padding:8px 9px; border:1px solid var(--line); border-radius:8px; background:#111b2b; color:var(--lime); font-size:12px; font-weight:800; letter-spacing:.1em; }
+    .field-label { display:block; margin:0 0 9px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    .name-input { width:100%; padding:13px 14px; border:1px solid var(--line); border-radius:10px; outline:0; background:#111b2b; color:var(--text); }
+    .name-input:focus { border-color:var(--cyan); }
+    .team-options { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 21px; }
+    .team-option { padding:12px 5px; border:1px solid var(--line); border-radius:10px; background:#111b2b; color:var(--muted); font-size:12px; }
+    .team-option span { display:block; margin-bottom:3px; color:var(--text); font-size:19px; font-weight:800; }
+    .team-option.active { border-color:var(--lime); background:rgba(199,243,107,.1); color:var(--lime); }
+    .team-option.active span { color:var(--lime); }
+    .mode-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0 0 20px; }
+    .mode-option { padding:12px; border:1px solid var(--line); border-radius:10px; background:#111b2b; color:var(--muted); text-align:left; font-size:11px; line-height:1.45; }
+    .mode-option span { display:block; margin-bottom:3px; color:var(--text); font-size:13px; font-weight:800; }
+    .mode-option.active { border-color:var(--cyan); background:rgba(105,216,223,.1); color:#c7e8eb; }
+    .mode-option.active span { color:var(--cyan); }
+    .roster { display:flex; gap:8px; margin:0 0 22px; padding:13px; border-radius:10px; background:#111b2b; }
+    .roster-avatar { position:relative; width:36px; height:36px; border-radius:50%; border:2px solid var(--line); object-fit:cover; background:#304158; }
+    .roster-avatar.you { border-color:var(--lime); }
+    .roster-avatar.more { display:grid; place-items:center; color:var(--muted); font-size:11px; }
+    .primary { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; min-height:50px; border-radius:11px; background:var(--lime); color:#101827; font-size:14px; font-weight:900; transition:transform .16s, filter .16s; }
+    .primary:hover { filter:brightness(1.05); transform:translateY(-1px); }
+    .primary span { font-size:18px; }
+    .game { display:none; }
+    .game.active { display:block; }
+    .game-head { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:15px; }
+    .back { padding:8px 0; background:none; color:var(--muted); font-size:12px; }
+    .back:hover { color:var(--text); }
+    .game-title { display:flex; align-items:center; gap:15px; }
+    .game-title h1 { font-size:26px; letter-spacing:-.03em; }
+    .room-pill { padding:8px 11px; border:1px solid var(--line); border-radius:8px; color:var(--lime); font-size:11px; font-weight:800; letter-spacing:.1em; }
+    .game-meta { display:flex; gap:16px; color:var(--muted); font-size:12px; }
+    .game-meta b { color:var(--text); }
+    .game-layout { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:16px; }
+    .arena-wrap { position:relative; overflow:hidden; min-height:500px; border:1px solid var(--line); border-radius:16px; background:#0d1828; box-shadow:0 20px 60px rgba(0,0,0,.22); }
+    #arena { display:block; width:100%; height:100%; min-height:500px; touch-action:none; }
+    .arena-ui { position:absolute; inset:15px 16px auto; display:flex; justify-content:space-between; pointer-events:none; }
+    .score-box { padding:10px 12px; border:1px solid rgba(129,159,194,.2); border-radius:9px; background:rgba(13,24,40,.78); backdrop-filter:blur(8px); }
+    .score-box small { display:block; color:var(--muted); font-size:10px; }
+    .score-box strong { display:block; margin-top:3px; color:var(--lime); font-size:18px; }
+    .mini-map { width:82px; height:56px; border:1px solid rgba(129,159,194,.25); border-radius:8px; background:rgba(13,24,40,.78); }
+    .side-panel { display:flex; flex-direction:column; gap:12px; }
+    .side-card { padding:17px; border:1px solid var(--line); border-radius:13px; background:var(--panel); }
+    .side-card h3 { margin:0 0 14px; font-size:13px; }
+    .team-head { display:flex; justify-content:space-between; margin-bottom:11px; color:var(--muted); font-size:11px; }
+    .player { display:flex; align-items:center; gap:9px; padding:8px 0; border-top:1px solid rgba(48,65,88,.55); }
+    .player:first-of-type { border-top:0; }
+    .player img { width:30px; height:30px; border-radius:50%; object-fit:cover; }
+    .player-name { flex:1; font-size:12px; }
+    .player-name small { display:block; margin-top:3px; color:var(--muted); font-size:10px; }
+    .player-score { color:var(--lime); font-size:12px; font-weight:800; }
+    .controls { color:var(--muted); font-size:11px; line-height:1.8; }
+    .controls b { color:var(--text); }
+    .tip { color:var(--muted); font-size:11px; line-height:1.6; }
+    .tip strong { color:var(--orange); }
+    .toast { position:fixed; left:50%; bottom:28px; z-index:4; padding:11px 16px; border-radius:9px; background:#f5f7fb; color:var(--navy); font-size:12px; font-weight:800; transform:translate(-50%,15px); opacity:0; pointer-events:none; transition:.2s; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .end-screen { position:fixed; inset:0; z-index:3; display:grid; place-items:center; padding:22px; background:rgba(6,12,21,.72); opacity:0; pointer-events:none; transition:opacity .2s; }
+    .end-screen.show { opacity:1; pointer-events:auto; }
+    .end-card { width:min(100%,360px); padding:29px; border:1px solid var(--line); border-radius:16px; background:var(--panel); text-align:center; box-shadow:0 25px 90px rgba(0,0,0,.4); transform:translateY(10px); transition:.2s; }
+    .show .end-card { transform:translateY(0); }
+    .end-card .emoji { font-size:42px; }
+    .end-card h2 { margin:11px 0 7px; font-size:25px; }
+    .end-card p { margin:0 0 20px; color:var(--muted); font-size:13px; }
+    @media (max-width:800px) { .shell { padding:18px 16px 28px; } .topbar { margin-bottom:20px; } .lobby { grid-template-columns:1fr; gap:12px; margin-top:3vh; } .intro { padding:10px 0; } .intro-copy { margin:17px 0 20px; font-size:14px; } .lobby-card { padding:21px; } .game-layout { grid-template-columns:1fr; } .arena-wrap, #arena { min-height:calc(100dvh - 240px); } .side-panel { display:grid; grid-template-columns:1fr 1fr; } .side-card:last-child { grid-column:1 / -1; } }
+    @media (max-width:500px) { .game-head { align-items:flex-start; flex-wrap:wrap; } .game-title { width:100%; justify-content:space-between; } .game-title h1 { font-size:22px; } .game-meta { width:100%; justify-content:flex-end; } .side-panel { display:flex; } .arena-wrap, #arena { min-height:calc(100dvh - 270px); } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><div class="brand"><span class="brand-mark">◉</span><span>猫球竞技场<small>CATBALL ARENA</small></span></div><div class="status"><i></i>服务器在线</div></header>
+    <section class="lobby" id="lobby">
+      <div class="intro"><p class="kicker">TEAM UP · GROW BIG</p><h1>今天，谁会成为<br>最大的猫球？</h1><p class="intro-copy">和朋友一起进入同一间房，吃掉散落的能量点，围捕落单的猫球。体型越大，速度越慢，配合才是最快的成长方式。</p><div class="rule-row"><span class="rule"><strong>●</strong> 吃能量点变大</span><span class="rule"><strong>◌</strong> 分裂与传球</span><span class="rule"><strong>↗</strong> 组队争第一</span></div></div>
+      <div class="lobby-card"><div class="card-heading"><div><h2>创建竞技房间</h2><p>邀请队友，一起开局</p></div><span class="room-code">A7K2</span></div><label class="field-label" for="playerName">你的昵称</label><input class="name-input" id="playerName" value="铲屎官" maxlength="12"><label class="field-label" style="margin-top:20px">对战模式</label><div class="mode-options" id="modeOptions"><button class="mode-option active" data-mode="ai"><span>玩家 VS 人机</span>单人练习，熟悉刺球和走位</button><button class="mode-option" data-mode="real"><span>玩家 VS 真人</span>同房间标签页实时对战</button></div><label class="field-label">队伍规模</label><div class="team-options" id="teamOptions"><button class="team-option active" data-team="2"><span>2v2</span>轻量对战</button><button class="team-option" data-team="3"><span>3v3</span>默契配合</button><button class="team-option" data-team="4"><span>4v4</span>热闹开团</button></div><div class="roster" id="roster"></div><button class="primary" id="startButton"><span>▶</span> 进入竞技场</button></div>
+    </section>
+    <section class="game" id="game"><div class="game-head"><button class="back" id="backButton">← 返回房间</button><div class="game-title"><h1>猫球竞技场</h1><span class="room-pill">房间 A7K2</span></div><div class="game-meta"><span>剩余时间 <b id="timer">02:00</b></span><span>队伍 <b id="teamSizeLabel">2v2</b></span></div></div><div class="game-layout"><div class="arena-wrap"><canvas id="arena"></canvas><div class="arena-ui"><div class="score-box"><small>你的体积</small><strong id="score">18</strong></div><canvas class="mini-map" id="miniMap" width="164" height="112"></canvas></div></div><aside class="side-panel"><div class="side-card"><h3>队伍排名</h3><div class="team-head"><span id="modeLabel">蓝莓队 · 人机</span><span id="rankText">第 1 名</span></div><div id="players"></div></div><div class="side-card"><h3>操作方式</h3><div class="controls"><b>WASD / 方向键</b> 移动<br><b>鼠标 / 手指</b> 跟随移动<br><b>空格</b> 分裂冲刺</div></div><div class="side-card"><div class="tip"><strong>零食能量点</strong><br>地图上会出现鱼干、猫粮罐头和小饼干。触碰刺球后会立刻分裂，分裂期间更容易被吞噬。</div></div></aside></div></section>
+  </main>
+  <div class="toast" id="toast"></div><div class="end-screen" id="endScreen"><div class="end-card"><div class="emoji">🏆</div><h2 id="endTitle">蓝莓队获胜</h2><p id="endCopy">你和队友把竞技场变成了猫咪领地。</p><button class="primary" id="againButton">再开一局</button></div></div>
+  <script>
+    const cats = ['../assets/catballs/party-head.jpg','../assets/catballs/fluffy-head.jpg'];
+    const names = ['铲屎官','糯米团','奶盖','小鱼干','团子','芝麻'];
+    const lobby = document.querySelector('#lobby'), game = document.querySelector('#game'), canvas = document.querySelector('#arena'), ctx = canvas.getContext('2d'), mini = document.querySelector('#miniMap'), miniCtx = mini.getContext('2d');
+    const playerName = document.querySelector('#playerName'), roster = document.querySelector('#roster'), playersEl = document.querySelector('#players'), scoreEl = document.querySelector('#score'), timerEl = document.querySelector('#timer'), toastEl = document.querySelector('#toast'), endScreen = document.querySelector('#endScreen');
+    let teamSize = 2, mode = 'ai', running = false, lastFrame = 0, timeLeft = 120, timer = null, player, bots = [], pellets = [], spikes = [], target = {x:0,y:0}, keys = new Set(), frame = 0, fragments = [], splitTimer = 0, spikeCooldown = 0;
+    const clientId = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const roomChannel = 'BroadcastChannel' in window ? new BroadcastChannel('catball-room-A7K2') : null;
+    const world = { width:2200, height:1400 };
+    const imgs = cats.map(src => { const image = new Image(); image.src = src; return image; });
+    function renderRoster() { roster.innerHTML=''; for (let i=0;i<teamSize;i++){ const img=document.createElement('img'); img.className='roster-avatar'+(i===0?' you':''); img.src=cats[i%2]; img.alt='队友'; roster.append(img); } if(teamSize>2){ const more=document.createElement('span'); more.className='roster-avatar more'; more.textContent='+'+(teamSize-2); roster.append(more); } }
+    function showToast(text){ toastEl.textContent=text; toastEl.classList.add('show'); setTimeout(()=>toastEl.classList.remove('show'),1800); }
+    function resize(){ const rect=canvas.parentElement.getBoundingClientRect(); const ratio=Math.min(window.devicePixelRatio||1,2); canvas.width=rect.width*ratio; canvas.height=rect.height*ratio; canvas.style.height=rect.height+'px'; ctx.setTransform(ratio,0,0,ratio,0,0); }
+    function makeBot(i){ return {x:150+i*370,y:180+(i%2)*900,r:22+i*3,mass:24+i*7,team:i<teamSize-1?'blue':'red',name:names[i+1],vx:0,vy:0,img:i%2,drift:Math.random()*6.28,remote:false}; }
+    function start(){ lobby.style.display='none'; game.classList.add('active'); document.querySelector('#teamSizeLabel').textContent=teamSize+'v'+teamSize; document.querySelector('#modeLabel').textContent=mode==='ai'?'蓝莓队 · 人机':'蓝莓队 · 真人房间'; resize(); timeLeft=120; fragments=[]; splitTimer=0; spikeCooldown=0; player={x:world.width*.37,y:world.height*.54,r:31,mass:42,team:'blue',name:playerName.value.trim()||'铲屎官',img:0,vx:0,vy:0,id:clientId,remote:false}; bots=[]; if(mode==='ai') for(let i=0;i<Math.max(5,teamSize+3);i++) bots.push(makeBot(i)); pellets=[]; for(let i=0;i<72;i++) pellets.push({x:60+Math.random()*(world.width-120),y:60+Math.random()*(world.height-120),r:7+Math.random()*2,kind:i%3}); spikes=[]; for(let i=0;i<10;i++) spikes.push({x:160+Math.random()*(world.width-320),y:130+Math.random()*(world.height-260),r:24}); target={x:player.x,y:player.y}; renderPlayers(); running=true; clearInterval(timer); timer=setInterval(()=>{if(!running)return;timeLeft--; timerEl.textContent=`${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(timeLeft%60).padStart(2,'0')}`; if(timeLeft<=0) finish();},1000); if(roomChannel) roomChannel.postMessage({type:'join',id:clientId}); requestAnimationFrame(loop); showToast(mode==='ai'?'队伍已集结，开始长大吧':'真人房间已开启，等待其他标签页加入'); }
+    function finish(){ running=false; clearInterval(timer); document.querySelector('#endTitle').textContent=player.mass>70?'蓝莓队获胜':'时间到，蓝莓队获得第2名'; document.querySelector('#endCopy').textContent=`最终体积 ${Math.round(player.mass)} · 队友都在为你欢呼`; endScreen.classList.add('show'); }
+    function renderPlayers(){ playersEl.innerHTML=''; const list=[player,...bots.filter(b=>b.team==='blue').slice(0,teamSize-1)]; if(mode==='real') list.push(...bots.filter(b=>b.team==='red')); list.sort((a,b)=>b.mass-a.mass).forEach((p,i)=>{ const row=document.createElement('div'); row.className='player'; row.innerHTML=`<img src="${cats[p.img]}" alt=""><span class="player-name">${p.name}${p===player?'（你）':''}<small>${p.remote?'真人玩家':(i===0?'队伍核心':'正在探索')}</small></span><span class="player-score">${Math.round(p.mass)}</span>`; playersEl.append(row); }); document.querySelector('#rankText').textContent='第 '+(player.mass>70?'1':'2')+' 名'; }
+    function drawBall(p,camX,camY){ const x=p.x-camX,y=p.y-camY; ctx.save(); ctx.beginPath(); ctx.arc(x,y,p.r,0,Math.PI*2); ctx.clip(); const image=imgs[p.img]; if(image.complete) ctx.drawImage(image,x-p.r,y-p.r,p.r*2,p.r*2); else {ctx.fillStyle='#b99479';ctx.fill();} ctx.restore(); ctx.beginPath(); ctx.arc(x,y,p.r,0,Math.PI*2); ctx.strokeStyle=p.team==='blue'?'#69d8df':'#ff7777'; ctx.lineWidth=3; ctx.stroke(); if(p===player){ctx.beginPath();ctx.arc(x,y,p.r+6,0,Math.PI*2);ctx.strokeStyle='rgba(199,243,107,.55)';ctx.lineWidth=2;ctx.stroke();} ctx.fillStyle='#fff';ctx.font='700 11px sans-serif';ctx.textAlign='center';ctx.fillText(p.name,x,y+p.r+17); }
+    function loop(now){ if(!running)return; const delta=Math.min((now-lastFrame)/16.67,2)||1; lastFrame=now; update(delta); draw(); requestAnimationFrame(loop); }
+    function splitPlayer(){ if(fragments.length||player.mass<24)return; const fragmentMass=player.mass*.15; player.mass*=.55; player.r=Math.sqrt(player.mass)*4.7; fragments=[]; for(let i=0;i<3;i++){const angle=-Math.PI*.75+i*Math.PI*.75;fragments.push({x:player.x+Math.cos(angle)*player.r*1.5,y:player.y+Math.sin(angle)*player.r*1.5,mass:fragmentMass,r:Math.sqrt(fragmentMass)*4.7,team:'blue',name:player.name,img:player.img,vx:Math.cos(angle)*3.2,vy:Math.sin(angle)*3.2,remote:false});} splitTimer=52; showToast('触碰刺球，猫球分裂成多个碎片'); }
+    function update(delta){ frame++; let dx=0,dy=0; if(keys.has('ArrowLeft')||keys.has('a'))dx--;if(keys.has('ArrowRight')||keys.has('d'))dx++;if(keys.has('ArrowUp')||keys.has('w'))dy--;if(keys.has('ArrowDown')||keys.has('s'))dy++; if(!dx&&!dy){dx=target.x-player.x;dy=target.y-player.y;const len=Math.hypot(dx,dy);if(len>20){dx/=len;dy/=len;}else{dx=0;dy=0;}} else {const len=Math.hypot(dx,dy);dx/=len;dy/=len;} const speed=Math.max(1.8,4.8-player.r*.035); player.vx=dx*speed;player.vy=dy*speed;player.x=Math.max(player.r,Math.min(world.width-player.r,player.x+player.vx*delta));player.y=Math.max(player.r,Math.min(world.height-player.r,player.y+player.vy*delta)); if(fragments.length){fragments.forEach(f=>{f.x=Math.max(f.r,Math.min(world.width-f.r,f.x+f.vx*delta));f.y=Math.max(f.r,Math.min(world.height-f.r,f.y+f.vy*delta));f.vx*=.96;f.vy*=.96;});splitTimer-=delta;if(splitTimer<=0){fragments.forEach(f=>{for(let i=0;i<2;i++)pellets.push({x:f.x+(Math.random()-.5)*22,y:f.y+(Math.random()-.5)*22,r:7+Math.random()*2,kind:Math.floor(Math.random()*3)});});fragments=[];showToast('分裂球已转化为零食能量');}} if(spikeCooldown>0)spikeCooldown-=delta; spikes.forEach(s=>{if(spikeCooldown<=0&&Math.hypot(s.x-player.x,s.y-player.y)<s.r+player.r*.7){splitPlayer();spikeCooldown=100;}}); pellets.forEach(p=>{if(Math.hypot(p.x-player.x,p.y-player.y)<player.r){player.mass+=.7;player.r=Math.sqrt(player.mass)*4.7; p.x=60+Math.random()*(world.width-120);p.y=60+Math.random()*(world.height-120);}}); bots.forEach(b=>{if(b.remote)return;b.drift+=.012*delta; b.x=Math.max(b.r,Math.min(world.width-b.r,b.x+Math.cos(b.drift)*1.3*delta));b.y=Math.max(b.r,Math.min(world.height-b.r,b.y+Math.sin(b.drift*1.3)*1.3*delta)); if(b.team!==player.team&&player.r>b.r*1.14&&Math.hypot(b.x-player.x,b.y-player.y)<player.r*.72){player.mass+=b.mass*.7;player.r=Math.sqrt(player.mass)*4.7;b.mass=15;b.r=18;b.x=100+Math.random()*2000;b.y=100+Math.random()*1200;showToast('吞噬成功，继续扩大领地');}}); if(mode==='real'&&roomChannel&&frame%3===0)roomChannel.postMessage({type:'state',id:clientId,player:{x:player.x,y:player.y,r:player.r,mass:player.mass,name:player.name,img:player.img,team:'red'}}); if(frame%20===0)renderPlayers(); }
+    function drawSnack(p,x,y){ ctx.save();ctx.translate(x,y);ctx.rotate((p.x+p.y)*.01);ctx.fillStyle=p.kind===0?'#d98a47':p.kind===1?'#f0ba63':'#e4d0aa';ctx.strokeStyle='#fff0c2';ctx.lineWidth=2;if(p.kind===0){ctx.beginPath();ctx.ellipse(0,0,9,4,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#6e412c';ctx.beginPath();ctx.arc(-3,0,1.3,0,Math.PI*2);ctx.arc(3,0,1.3,0,Math.PI*2);ctx.fill();}else if(p.kind===1){ctx.beginPath();ctx.roundRect(-8,-5,16,10,3);ctx.fill();ctx.stroke();ctx.fillStyle='#fff0c2';ctx.fillRect(-6,-7,12,3);}else{ctx.beginPath();ctx.roundRect(-8,-6,16,12,4);ctx.fill();ctx.stroke();ctx.fillStyle='#bd8a5d';ctx.beginPath();ctx.arc(-3,0,1.2,0,Math.PI*2);ctx.arc(3,0,1.2,0,Math.PI*2);ctx.fill();}ctx.restore(); }
+    function drawSpike(s,camX,camY){const x=s.x-camX,y=s.y-camY;ctx.save();ctx.translate(x,y);ctx.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?s.r*.68:s.r;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fillStyle='#a6b7c6';ctx.strokeStyle='#edf5fb';ctx.lineWidth=2;ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0,0,s.r*.47,0,Math.PI*2);ctx.fillStyle='#718499';ctx.fill();ctx.restore();}
+    function draw(){ const rect=canvas.getBoundingClientRect(),camX=Math.max(0,Math.min(world.width-rect.width,player.x-rect.width/2)),camY=Math.max(0,Math.min(world.height-rect.height,player.y-rect.height/2)); ctx.clearRect(0,0,rect.width,rect.height); ctx.fillStyle='#122238';ctx.fillRect(0,0,rect.width,rect.height); const grid=70;ctx.strokeStyle='rgba(119,153,186,.1)';ctx.lineWidth=1; for(let x=-camX%grid;x<rect.width;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,rect.height);ctx.stroke();}for(let y=-camY%grid;y<rect.height;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(rect.width,y);ctx.stroke();} spikes.forEach(s=>drawSpike(s,camX,camY)); pellets.forEach(p=>{const x=p.x-camX,y=p.y-camY;if(x>-20&&x<rect.width+20&&y>-20&&y<rect.height+20)drawSnack(p,x,y);}); bots.forEach(b=>drawBall(b,camX,camY)); fragments.forEach(f=>drawBall(f,camX,camY));drawBall(player,camX,camY); scoreEl.textContent=Math.round(player.mass); miniCtx.clearRect(0,0,164,112);miniCtx.fillStyle='#102033';miniCtx.fillRect(0,0,164,112); pellets.forEach(p=>{miniCtx.fillStyle=['#d98a47','#f0ba63','#e4d0aa'][p.kind];miniCtx.fillRect(p.x/world.width*164,p.y/world.height*112,2,2);}); spikes.forEach(s=>{miniCtx.fillStyle='#a6b7c6';miniCtx.fillRect(s.x/world.width*164,s.y/world.height*112,3,3);}); [...bots,player].forEach(b=>{miniCtx.fillStyle=b===player?'#c7f36b':b.team==='blue'?'#69d8df':'#ff7777';miniCtx.beginPath();miniCtx.arc(b.x/world.width*164,b.y/world.height*112,b===player?3:2,0,Math.PI*2);miniCtx.fill();}); }
+    canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect(); const rect=canvas.parentElement.getBoundingClientRect(); const camX=Math.max(0,Math.min(world.width-rect.width,player?.x-rect.width/2||0)),camY=Math.max(0,Math.min(world.height-rect.height,player?.y-rect.height/2||0));target={x:(e.clientX-r.left)+camX,y:(e.clientY-r.top)+camY};}); canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);}); window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault(); keys.add(e.key===' '?'space':e.key.toLowerCase());});window.addEventListener('keyup',e=>keys.delete(e.key===' '?'space':e.key.toLowerCase()));
+    if(roomChannel) roomChannel.onmessage=e=>{const m=e.data;if(m.id===clientId)return;if(m.type==='join'&&mode==='real')roomChannel.postMessage({type:'state',id:clientId,player:{x:player?.x||world.width*.5,y:player?.y||world.height*.5,r:player?.r||31,mass:player?.mass||42,name:player?.name||'真人玩家',img:player?.img||1,team:'red'}});if(m.type==='state'&&mode==='real'&&running){const found=bots.find(b=>b.id===m.id);if(found)Object.assign(found,m.player);else bots.push({...m.player,id:m.id,remote:true});}};
+    document.querySelector('#modeOptions').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;document.querySelectorAll('.mode-option').forEach(x=>x.classList.toggle('active',x===b));renderRoster();}); document.querySelector('#teamOptions').addEventListener('click',e=>{const b=e.target.closest('[data-team]');if(!b)return;teamSize=Number(b.dataset.team);document.querySelectorAll('.team-option').forEach(x=>x.classList.toggle('active',x===b));renderRoster();}); document.querySelector('#startButton').addEventListener('click',start); document.querySelector('#backButton').addEventListener('click',()=>{running=false;clearInterval(timer);game.classList.remove('active');lobby.style.display='grid';endScreen.classList.remove('show');}); document.querySelector('#againButton').addEventListener('click',()=>{endScreen.classList.remove('show');start();}); window.addEventListener('resize',()=>{if(game.classList.contains('active'))resize();}); window.addEventListener('keydown',e=>{if(e.key===' '&&running){e.preventDefault();splitPlayer();}}); renderRoster();
+  </script>
+</body>
+</html>

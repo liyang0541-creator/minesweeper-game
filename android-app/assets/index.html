@@ -332,6 +332,16 @@
       border-color: #764044;
     }
 
+    .cell-marker-image {
+      display: block;
+      width: 78%;
+      height: 78%;
+      object-fit: cover;
+      border-radius: 3px;
+      pointer-events: none;
+      user-select: none;
+    }
+
     .cell.is-mine {
       color: #151816;
       background: var(--danger);
@@ -726,7 +736,7 @@
             <div class="help-copy"><strong>点击翻开格子</strong><span>数字表示周围八格中的地雷数量。</span></div>
           </div>
           <div class="help-item">
-            <span class="help-icon" aria-hidden="true">⚑</span>
+            <span class="help-icon help-icon-image" aria-hidden="true"><img class="cell-marker-image" src="assets/mine-marker.jpg" alt=""></span>
             <div class="help-copy"><strong>长按标记地雷</strong><span>手机长按、电脑右键，再次操作可取消。</span></div>
           </div>
           <div class="help-item">
@@ -1054,7 +1064,12 @@
         element.dataset.count = cell.open && !cell.mine ? String(cell.adjacent) : '';
 
         if (cell.flagged && !cell.open) {
-          element.textContent = '⚑';
+          element.replaceChildren();
+          const marker = document.createElement('img');
+          marker.className = 'cell-marker-image';
+          marker.src = 'assets/mine-marker.jpg';
+          marker.alt = '';
+          element.append(marker);
           element.setAttribute('aria-label', `第${cell.row + 1}行，第${cell.col + 1}列，已标记红旗`);
         } else if (cell.open && cell.mine) {
           element.textContent = '✹';
